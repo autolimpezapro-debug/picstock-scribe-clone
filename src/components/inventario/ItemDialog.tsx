@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -31,6 +31,8 @@ type Props = {
   previas?: string[];
   similares?: string[];
   salvando?: boolean;
+  enviandoFotos?: boolean;
+  onFotos: (files: FileList | null) => void;
   onFechar: () => void;
   onSalvar: (r: Rascunho) => void;
 };
@@ -53,10 +55,13 @@ export function ItemDialog({
   previas = [],
   similares,
   salvando,
+  enviandoFotos,
+  onFotos,
   onFechar,
   onSalvar,
 }: Props) {
   const [form, setForm] = useState<Rascunho>(inicial);
+  const inputFotos = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (aberto) setForm(inicial);
   }, [aberto, inicial]);
@@ -69,6 +74,14 @@ export function ItemDialog({
         <DialogHeader>
           <DialogTitle>{titulo}</DialogTitle>
         </DialogHeader>
+
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-sm text-muted-foreground">{previas.length}/3 fotos do produto</p>
+          <Button type="button" variant="secondary" disabled={enviandoFotos || salvando || previas.length >= 3} onClick={() => inputFotos.current?.click()}>
+            {enviandoFotos ? "Enviando fotos..." : "Adicionar fotos"}
+          </Button>
+        </div>
+        <input ref={inputFotos} type="file" accept="image/*" multiple className="hidden" aria-label="Fotos do produto" onChange={(e) => { onFotos(e.target.files); e.target.value = ""; }} />
 
         {previas.length ? (
           <div className="grid grid-cols-3 gap-2">
@@ -168,7 +181,7 @@ export function ItemDialog({
           <Button variant="ghost" onClick={onFechar}>
             Cancelar
           </Button>
-          <Button disabled={salvando || !form.nome.trim()} onClick={() => onSalvar(form)}>
+          <Button disabled={salvando || enviandoFotos || !form.nome.trim()} onClick={() => onSalvar(form)}>
             {salvando ? "Salvando..." : "Salvar item"}
           </Button>
         </DialogFooter>

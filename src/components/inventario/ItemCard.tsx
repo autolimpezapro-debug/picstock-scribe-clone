@@ -80,7 +80,7 @@ export function ItemCard({ item, onAjustar, onEditar, onExcluir, onVerFoto }: Pr
             <Plus className="size-4" />
           </Button>
           <div className="ml-auto flex gap-1">
-            <Button size="icon" variant="ghost" className="size-8" onClick={() => onEditar(item)}>
+            <Button size="icon" variant="ghost" className="size-8" aria-label={`Editar material ${item.nome}`} onClick={() => onEditar(item)}>
               <Pencil className="size-4" />
             </Button>
             <Button size="icon" variant="ghost" className="size-8" onClick={() => onExcluir(item)}>

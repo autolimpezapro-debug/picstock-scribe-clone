@@ -88,6 +88,7 @@ function Inventario() {
   const [busca, setBusca] = useState("");
   const [categoria, setCategoria] = useState("todas");
   const [analisando, setAnalisando] = useState(false);
+  const [enviandoFotos, setEnviandoFotos] = useState(false);
   const [dialogo, setDialogo] = useState(false);
   const [editando, setEditando] = useState<ItemComFoto | null>(null);
   const [rascunho, setRascunho] = useState<Rascunho>(rascunhoVazio);
@@ -214,10 +215,29 @@ function Inventario() {
     }
   }
 
+  async function adicionarFotos(files: FileList | null) {
+    const escolhidas = Array.from(files ?? []).slice(0, 3 - previas.length);
+    if (!escolhidas.length || enviandoFotos) return;
+    setEnviandoFotos(true);
+    try {
+      const fotos = await Promise.all(escolhidas.map(async (file) => {
+        const blob = await comprimirImagem(file);
+        const path = await enviarFoto(blob, "jpg");
+        return { path, previa: URL.createObjectURL(blob) };
+      }));
+      setFotoPaths((atuais) => [...atuais, ...fotos.map((foto) => foto.path)].slice(0, 3));
+      setPrevias((atuais) => [...atuais, ...fotos.map((foto) => foto.previa)].slice(0, 3));
+    } catch {
+      toast.error("Não consegui adicionar as fotos. Tente novamente.");
+    } finally {
+      setEnviandoFotos(false);
+    }
+  }
+
   const salvar = useMutation({
     mutationFn: async (r: Rascunho) => {
       if (editando) {
-        await atualizarItem(editando.id, r);
+        await atualizarItem(editando.id, { ...r, foto_url: fotoPaths[0] ?? null, foto_urls: fotoPaths });
         if (Number(r.quantidade) !== Number(editando.quantidade)) {
           await registrarMovimentacao(
             editando.id,
@@ -413,6 +433,7 @@ function Inventario() {
                 onAjustar={ajustar}
                 onEditar={(i) => {
                   setEditando(i);
+                  setFotoPaths(fotosDoItem(i));
                   setPrevias(i.fotoSrcs);
                   setSimilares([]);
                   setRascunho(rascunhoDeItem(i));
@@ -476,6 +497,8 @@ function Inventario() {
         previas={previas}
         similares={similares}
         salvando={salvar.isPending}
+        enviandoFotos={enviandoFotos}
+        onFotos={adicionarFotos}
         onFechar={() => setDialogo(false)}
         onSalvar={(r) => salvar.mutate(r)}
       />
