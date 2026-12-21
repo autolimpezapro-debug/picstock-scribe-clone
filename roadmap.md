@@ -4,3 +4,5 @@
 - [x] Aplicar atualização de segurança obrigatória e verificar o projeto.
 - [x] Explicar por que os cadastros foram mantidos e o risco de duplicidade.
 - [x] Excluir todos os produtos, movimentações e fotos antigas conforme escolha do usuário.
+- [ ] Conferir funcionamento geral do aplicativo e corrigir falhas encontradas.
+- [ ] Incluir classificação junto da categoria; aguardando definição do critério de classificação.
